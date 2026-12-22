@@ -1,16 +1,51 @@
 # MYD APK Lab
 
-**آزمایشگاه مستقل تحلیل، مهندسی معکوس مجاز، ویرایش و بازسازی APK برای Windows و Android**
+**آزمایشگاه تحت وب، محلی و مستقل برای تحلیل، مهندسی معکوس مجاز، ویرایش و بازسازی APK**
 
-> A local, cross-platform workbench for authorized Android APK inspection, modification, rebuilding, signing, and validation.
+> A local-first, web-based APK engineering workbench. The conversation and project documentation are in Persian.
 
 ## چشم‌انداز
 
-MYD APK Lab یک محیط کاری محلی و ماژولار برای بررسی ساختار و رفتار برنامه‌های اندرویدی و انجام تغییرات مجاز روی آن‌هاست. ویندوز میزبان عملیات سنگین خواهد بود؛ اندروید نیز ابزارهای مستقل پایه و امکان اتصال امن به سرویس محلی را فراهم می‌کند.
+MYD APK Lab یک اپلیکیشن وب واکنش‌گرا (Responsive Web App / PWA) است. کاربر تمام گردش‌کار را از طریق مرورگر انجام می‌دهد؛ بدون نیاز به رابط دسکتاپ جداگانه یا اپلیکیشن Native اختصاصی.
+
+- **Windows:** میزبان اصلی Backend و موتورهای سنگین تحلیل، Decode، Rebuild و Sign.
+- **Android:** کلاینت وب سبک از طریق مرورگر؛ در شبکه محلی به میزبان Windows متصل می‌شود. نصب PWA اختیاری است.
+- **Local-first:** فایل‌ها، پروژه‌ها و گزارش‌ها به‌صورت پیش‌فرض روی میزبان محلی باقی می‌مانند.
+- **Offline on host:** رابط و Backend روی Windows بدون سرویس ابری قابل اجرا هستند.
+- **LAN access:** دسترسی Android به میزبان Windows فقط با Pairing صریح، احراز هویت و کانال رمزنگاری‌شده فعال می‌شود.
+
+## تجربه کاربری وب
+
+- داشبورد پروژه‌ها و وضعیت عملیات
+- ایجاد پروژه و آپلود APK / مجموعه فایل‌های مرتبط
+- صفحه جزئیات APK، مشخصات بسته، Manifest و مجوزها
+- مرور منابع، کلاس‌ها، متدها و خروجی تحلیل
+- مشاهده فایل‌های Decode شده و ویرایش کنترل‌شده
+- نمایش Diff قبل از اعمال Patch
+- اجرای Jobهای تحلیل، Decode، Build، Align، Sign و Verify
+- نمایش پیشرفت، لاگ و خطاها به‌صورت زنده
+- مدیریت نسخه‌ها، خروجی‌ها، گزارش‌ها و Rollback
+- طراحی واکنش‌گرا برای نمایشگر دسکتاپ، تبلت و موبایل
+
+## معماری فنی مبنا
+
+| لایه | فناوری/مسئولیت |
+|---|---|
+| Web UI | React + TypeScript + Vite |
+| UI delivery | Responsive Web App؛ قابلیت نصب PWA در مرحله مناسب |
+| Backend API | Python + FastAPI |
+| Job execution | صف Job داخلی و Workerهای subprocess؛ بدون نیاز اولیه به Redis |
+| Database | SQLite برای metadata، پروژه‌ها، Jobها و تاریخچه |
+| File storage | Workspace محلی با جداسازی Original / Working / Builds |
+| Progress | SSE یا WebSocket برای وضعیت Job و لاگ زنده |
+| Windows Engine | JADX، Apktool، Android SDK Build Tools و Adapterها |
+| Android access | مرورگر موبایل از طریق LAN امن؛ بدون موتور سنگین اجباری روی گوشی |
+
+این انتخاب‌ها مبنای نسخه اول هستند و در فاز یک با یک نمونه اجرایی و تست بار سبک اعتبارسنجی می‌شوند. Android برای عملیات سنگین به Windows متصل می‌شود؛ رابط وب می‌تواند در مرورگر Android باز شود.
 
 ## قابلیت‌های هدف
 
-- ورود APK و مدیریت نسخه اصلی به‌صورت فقط‌خواندنی
+- ورود APK و نگهداری فایل اصلی به‌صورت فقط‌خواندنی
 - شناسایی مشخصات بسته، SDK، Manifest، مجوزها، منابع، DEX و کتابخانه‌های بومی
 - تحلیل کد decompile‌شده، کلاس‌ها، متدها، ارجاعات و ساختار برنامه
 - Decode و بازسازی منابع و Smali
@@ -19,37 +54,26 @@ MYD APK Lab یک محیط کاری محلی و ماژولار برای بررس�
 - پشتیبانی مرحله‌ای از APK، Split APK، APKS، XAPK و AAB
 - بازسازی، هم‌ترازی، امضا و اعتبارسنجی خروجی
 - مقایسه نسخه اصلی و اصلاح‌شده، گزارش تغییرات و Rollback
-- رابط کاربری و گردش‌کار مشترک برای Windows و Android
 - دستیار هوش مصنوعی محلی در فازهای بعد، با تأیید انسانی برای تغییرات
 
-## اصول طراحی
+## اصول طراحی و امنیت
 
-1. **Local-first:** فایل‌ها و تحلیل‌ها به‌صورت پیش‌فرض روی دستگاه کاربر باقی می‌مانند.
-2. **Modular:** ابزارهای تخصصی پشت رابط‌های مستقل قرار می‌گیرند.
-3. **Reproducible:** هر عملیات ورودی، نسخه ابزار، فرمان و خروجی قابل ثبت است.
-4. **Safe by default:** APK اصلی دست‌نخورده می‌ماند؛ عملیات روی کپی کاری انجام می‌شود.
-5. **Human approval:** هیچ Patch یا نصب آزمایشی حساس بدون کنترل کاربر اجرا نمی‌شود.
-6. **Cross-platform:** قابلیت‌ها بر اساس توان واقعی هر سیستم‌عامل تفکیک می‌شوند.
-
-## معماری اولیه
-
-- **Core:** مدیریت پروژه، فایل‌ها، Jobها، پیکربندی و گزارش‌ها
-- **Adapters:** اتصال به JADX، Apktool، Androguard، ADB و ابزارهای تکمیلی
-- **Analysis:** Manifest، منابع، DEX، گراف ارجاع و تحلیل ایستا
-- **Modification:** ویرایش منابع و Patchهای Smali/DEX
-- **Build & Sign:** rebuild، zipalign، signing و verification
-- **Platform:** رابط و اجرای مخصوص Windows و Android
-- **AI Assistant:** توضیح کد و پیشنهاد Patch در مرحله مستقل و اختیاری
-
-جزئیات در [سند معماری](docs/ARCHITECTURE.md) آمده است.
+1. **Local-first:** فایل‌ها و تحلیل‌ها به‌صورت پیش‌فرض روی میزبان کاربر باقی می‌مانند.
+2. **Web-first:** یک رابط وب مشترک برای Windows و Android؛ بدون دو رابط مستقل.
+3. **Modular:** ابزارهای تخصصی پشت Adapterهای مستقل قرار می‌گیرند.
+4. **Reproducible:** هر عملیات، نسخه ابزار، ورودی، خروجی و لاگ قابل ردیابی است.
+5. **Safe by default:** APK اصلی immutable می‌ماند و عملیات فقط روی کپی کاری انجام می‌شود.
+6. **Human approval:** Patch، امضا و نصب آزمایشی حساس نیازمند کنترل کاربر است.
+7. **LAN security:** سرویس به اینترنت عمومی bind نمی‌شود؛ Pairing، token محدود و TLS برای دسترسی شبکه‌ای لازم است.
+8. **No shell interpolation:** فرمان‌ها با آرگومان‌های جداگانه و مسیرهای اعتبارسنجی‌شده اجرا می‌شوند.
 
 ## چرخه کاری هدف
 
-`Import → Preserve Original → Decode → Analyze → Patch → Rebuild → Align → Sign → Verify → Test → Compare`
+`Import → Preserve Original → Inspect → Decode → Analyze → Patch → Rebuild → Align → Sign → Verify → Test → Compare`
 
 ## نقشه راه
 
-جزئیات فازها در [ROADMAP](docs/ROADMAP.md) و دامنه ممیزی ابزارها در [Phase 0 Audit](docs/PHASE-0-AUDIT.md) ثبت شده است.
+جزئیات فازها در [ROADMAP](docs/ROADMAP.md)، معماری در [ARCHITECTURE](docs/ARCHITECTURE.md) و ممیزی ابزارها در [Phase 0 Audit](docs/PHASE-0-AUDIT.md) ثبت شده است.
 
 ## محدودیت‌ها و هشدارهای فنی
 
@@ -67,9 +91,10 @@ MYD APK Lab یک محیط کاری محلی و ماژولار برای بررس�
 ## وضعیت پروژه
 
 - شناسه ایده: [IDEA-0045](https://github.com/mydsoftware/idea-hub/blob/main/ideas/tools/IDEA-0045-myd-apk-lab.md)
-- مرحله: فاز صفر؛ بررسی آنلاین ابزارها انجام شده و آزمون عملی باقی است
+- مرحله: فاز صفر؛ ممیزی ابزارها و آزمون عملی باقی است
+- جهت محصول: **Web GUI / Responsive PWA**
 - پیاده‌سازی اجرایی: هنوز آغاز نشده است
 
 ## مشارکت و توسعه
 
-در فاز صفر، نسخه‌ها، مجوزها، سلامت نگه‌داری و سازگاری ابزارهای وابسته بررسی می‌شوند. تا پایان این ممیزی، وابستگی‌ها به‌عنوان انتخاب قطعی پروژه تلقی نمی‌شوند.
+در فاز صفر، نسخه‌ها، مجوزها، سلامت نگه‌داری و سازگاری ابزارهای وابسته بررسی می‌شوند. در فاز یک، اسکلت Web UI و Backend محلی ساخته و روی Windows و مرورگر Android آزمایش خواهد شد.
