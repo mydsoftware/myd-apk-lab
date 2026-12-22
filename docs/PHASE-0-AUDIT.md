@@ -325,3 +325,20 @@ Workflow مستقل `.github/workflows/build-apk-fixture.yml` با push به م�
 - `0ade684c2fa97c2a8063985456d5b8161be2a075`
 
 **محدودیت راستی‌آزمایی:** پس از این اصلاح، اجرای جدیدی در فهرست runها ظاهر نشد؛ بنابراین رفع قطعی مشکل CI هنوز تأیید نشده است. اجرای دستی workflow از تب Actions با گزینه Run workflow لازم است. پس از آن باید وجود job، موفقیت build، Artifact و SHA-256 کنترل شود. تا آن زمان fixture در وضعیت **Source committed / APK not built** باقی می‌ماند.
+
+
+### بررسی اجرای دستی ناموفق توسط کاربر — 2026-12-22
+
+اجرای دستی شماره 7 با شناسه `51138075892` بررسی شد:
+
+- Event: `workflow_dispatch`
+- Commit: `178cd1e765831c46f2e77d706a734cebf0d76f19`
+- Conclusion: `startup_failure`
+- Jobs API: `total_count=0`
+- Artifacts: خالی
+
+این نتیجه با شکست یک دستور Gradle یا خطای نصب Android SDK تفاوت دارد: هیچ Jobای در GitHub ثبت نشده، پس اجرای Stepها آغاز نشده است. در نتیجه از داده‌های در دسترس نمی‌توان علت دقیق startup failure را تعیین کرد و نسبت دادن آن به کد Gradle، SDK یا سورس APK مستند نیست. باید جزئیات خود run در UI GitHub (بخش summary/annotations) یا وضعیت سرویس Actions بررسی شود. تا رفع مشکل راه‌اندازی runner، تغییر تصادفی در سورس fixture یا downgrade کردن ابزارها توجیه ندارد.
+
+لینک اجرای بررسی‌شده: https://github.com/mydsoftware/myd-apk-lab/actions/runs/51138075892
+
+**وضعیت:** CI runner startup blocked؛ APK ساخته نشده و Artifact وجود ندارد. فاز صفر باز می‌ماند.
