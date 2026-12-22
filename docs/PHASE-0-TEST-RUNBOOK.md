@@ -61,3 +61,32 @@ https://apktool.org/docs/faq/
 - https://developer.android.com/tools
 - https://developer.android.com/tools/apksigner
 - https://github.com/Llucs/Decode
+
+## APK fixture اختصاصی پروژه (پس از موفق شدن GitHub Actions)
+
+Workflow: [Build MYD APK Lab fixture](../.github/workflows/build-apk-fixture.yml)
+
+Artifact با نام `myd-apk-lab-fixture` را از تب Actions همان اجرای موفق دریافت کنید. APK مورد انتظار:
+
+`app-debug.apk`
+
+روی Windows، در PowerShell:
+
+```powershell
+$APK = 'D:\APK-Lab-Test\app-debug.apk'
+Get-FileHash $APK -Algorithm SHA256
+jadx-gui $APK
+apktool d $APK -o 'D:\APK-Lab-Test\decoded' -f
+```
+
+پس از بررسی خروجی decode:
+
+```powershell
+apktool b 'D:\APK-Lab-Test\decoded' -o 'D:\APK-Lab-Test\rebuilt-unsigned.apk'
+zipalign -f -p 4 'D:\APK-Lab-Test\rebuilt-unsigned.apk' 'D:\APK-Lab-Test\rebuilt-aligned.apk'
+apksigner sign --ks 'D:\APK-Lab-Test\test-only.jks' --out 'D:\APK-Lab-Test\rebuilt-signed.apk' 'D:\APK-Lab-Test\rebuilt-aligned.apk'
+apksigner verify --verbose --print-certs 'D:\APK-Lab-Test\rebuilt-signed.apk'
+zipalign -c -v 4 'D:\APK-Lab-Test\rebuilt-signed.apk'
+```
+
+کلید `test-only.jks` را فقط محلی بسازید؛ هرگز در Git قرار ندهید. اگر هنوز ابزارهای Windows نصب نشده‌اند، فعلاً فقط Artifact را دریافت و SHA-256 آن را ثبت کنید؛ مراحل CLI بالا پس از نصب ابزارها اجرا شوند. برای تست Termux، به‌علت اینکه Apktool در Android رسماً پشتیبانی نمی‌شود و فضای گوشی محدود است، تست decode/build روی گوشی را اجباری نمی‌کنیم.
