@@ -182,7 +182,7 @@
 
 **تست‌های باز Termux:**
 - [x] تعیین مسیر و منبع نصب apktool و مالکیت فایل توسط بسته Termux (مالک بسته `apktool` تأیید شد)
-- [ ] ثبت SHA-256 فایل اجرایی/اسکریپت apktool و binary مربوط به aapt
+- [x] ثبت SHA-256 فایل اجرایی/اسکریپت apktool و binary مربوط به aapt
 - [ ] اجرای decode و build روی APK آزمایشی ساخته‌شده توسط خود پروژه
 - [ ] مقایسه Manifest و منابع ورودی/خروجی و نصب‌پذیری خروجی امضاشده در محیط تست
 
@@ -199,3 +199,29 @@
 **تفسیر:** منشأ نصب از نظر مدیریت بسته روشن شد، اما این بررسی به‌تنهایی ناشر/امضای بسته، hash باینری یا تمیزی build را اثبات نمی‌کند. مقدار `3.0.3-dirty` همچنان فقط به‌عنوان نسخه گزارش‌شده ثبت می‌شود و نباید معادل Release رسمی فرض شود.
 
 **گام ممیزی بعدی:** دریافت metadata بسته‌ها با `apt show apktool` و `apt show aapt` و ثبت hash فایل‌ها با `sha256sum`. سپس ساخت APK fixture اختصاصی و اجرای decode/build واقعی.
+
+
+### تکمیل metadata و SHA-256 بسته‌های Termux — 2026-12-22
+
+خروجی `apt show` و `sha256sum` که کاربر اجرا کرده است:
+
+| مشخصه | Apktool | AAPT |
+|---|---|---|
+| نسخه بسته APT | `3.0.3-1` | `16.0.0.4-4` |
+| Maintainer اعلام‌شده | `xingguangcuican6666` | `@termux` |
+| وابستگی‌ها | `openjdk-21, aapt2` | `fmt, libc++, libexpat, libpng, libzopfli, zlib` |
+| Homepage | `https://apktool.org/` | `https://github.com/termux/android-build-tools` |
+| APT source | `https://mirror.bouwhuis.network/termux/termux-main stable/main aarch64` | همان |
+| SHA-256 فایل | `b55b22ec428830febc2dc0ebc521dc3a1266b60f97e4fd3bf834c8964c3b4fed` | `57f1f313a16ffa9c76de4d9eb6341dc485a53fcec629149cc87dcc44c57ab6e9` |
+
+هر دو بسته در خروجی APT به‌عنوان `APT-Manual-Installed: yes` گزارش شده‌اند؛ این فیلد به معنی نصب دستی فایل اجرایی نیست، بلکه وضعیت انتخاب بسته در APT را نشان می‌دهد. مالکیت فایل‌ها پیش‌تر با `dpkg -S` تأیید شده است.
+
+**نکته ممیزی Apktool:** نسخه بسته `3.0.3-1` است، اما Maintainer آن با Maintainer بسته AAPT (`@termux`) متفاوت است و مقدار CLI نیز `3.0.3-dirty` گزارش شده. این تفاوت‌ها به‌تنهایی اثبات‌کننده مشکل یا دست‌کاری نیستند، اما برای تأیید منشأ و زنجیره تأمین کافی هم نیستند. بنابراین Apktool در Termux در وضعیت **Trial** باقی می‌ماند؛ برای پذیرش نهایی باید metadata مخزن/امضای بسته و تست decode/build بررسی شود.
+
+**نتیجه AAPT:** بسته از مسیر `termux-main stable/main aarch64` و با Maintainer برابر `@termux` گزارش شده است. SHA-256 برای شناسایی دقیق فایل ثبت شد؛ hash به‌تنهایی اصالت فایل را اثبات نمی‌کند.
+
+**گام‌های باز:**
+- [x] ثبت SHA-256 فایل apktool و aapt
+- [ ] بررسی policy و جزئیات امضای repository/package با ابزارهای APT
+- [ ] اجرای decode و build روی APK آزمایشی ساخته‌شده توسط خود پروژه
+- [ ] مقایسه Manifest و منابع ورودی/خروجی و نصب‌پذیری خروجی امضاشده در محیط تست
