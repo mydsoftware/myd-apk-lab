@@ -4,7 +4,7 @@
 
 ## فاز صفر — ممیزی و انتخاب ابزارها
 
-**پیشرفت:** بررسی آنلاین و اجرای preflight روی Windows و Android انجام شد. Windows دارای Java 17 و Git است اما ابزارهای APK/SDK هنوز نصب نیستند. Termux دارای Java 21، apktool و aapt است؛ فضای آزاد فقط حدود 9.2 GB (96% مصرف) است. مرحله بعد، نصب هسته Windows و بررسی نسخه/عملکرد ابزارهای موجود Termux است. گزارش: [PHASE-0-AUDIT](PHASE-0-AUDIT.md) · [TEST RUNBOOK](PHASE-0-TEST-RUNBOOK.md) گزارش: [PHASE-0-AUDIT](PHASE-0-AUDIT.md) · [TEST RUNBOOK](PHASE-0-TEST-RUNBOOK.md)
+**پیشرفت:** بررسی آنلاین و اجرای preflight روی Windows و Android انجام شد. Windows دارای Java 17 و Git است اما ابزارهای APK/SDK هنوز نصب نیستند. Termux دارای Java 21، apktool و aapt است؛ فضای آزاد فقط حدود 9.2 GB (96% مصرف) است. مرحله بعد، نصب هسته Windows و آزمون decode/build واقعی Apktool در Termux است. CLI ابزارهای Termux اجرا می‌شود، اما نسخه Apktool با پسوند dirty و Smali/Baksmali توسعه‌ای است؛ هنوز برای کار واقعی تأیید نشده است. گزارش: [PHASE-0-AUDIT](PHASE-0-AUDIT.md) · [TEST RUNBOOK](PHASE-0-TEST-RUNBOOK.md) گزارش: [PHASE-0-AUDIT](PHASE-0-AUDIT.md) · [TEST RUNBOOK](PHASE-0-TEST-RUNBOOK.md)
 - بررسی مخازن مرجع، releases، فعالیت، مجوز، امنیت و سازگاری
 - تفکیک ابزارهای Windows و Android
 - ثبت محدودیت‌ها و جایگزین‌ها
