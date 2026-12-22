@@ -79,7 +79,13 @@ jadx-gui $APK
 apktool d $APK -o 'D:\APK-Lab-Test\decoded' -f
 ```
 
-پس از بررسی خروجی decode:
+پس از بررسی خروجی decode، ابتدا یک کلید تست محلی بسازید (این فایل را به Git اضافه نکنید):
+
+```powershell
+keytool -genkeypair -v -keystore 'D:\APK-Lab-Test\test-only.jks' -alias myd-fixture -keyalg RSA -keysize 2048 -validity 3650
+```
+
+سپس rebuild، align، sign و verify را انجام دهید:
 
 ```powershell
 apktool b 'D:\APK-Lab-Test\decoded' -o 'D:\APK-Lab-Test\rebuilt-unsigned.apk'
@@ -90,3 +96,13 @@ zipalign -c -v 4 'D:\APK-Lab-Test\rebuilt-signed.apk'
 ```
 
 کلید `test-only.jks` را فقط محلی بسازید؛ هرگز در Git قرار ندهید. اگر هنوز ابزارهای Windows نصب نشده‌اند، فعلاً فقط Artifact را دریافت و SHA-256 آن را ثبت کنید؛ مراحل CLI بالا پس از نصب ابزارها اجرا شوند. برای تست Termux، به‌علت اینکه Apktool در Android رسماً پشتیبانی نمی‌شود و فضای گوشی محدود است، تست decode/build روی گوشی را اجباری نمی‌کنیم.
+
+
+### اجرای دستی Workflow
+
+1. مخزن [MYD APK Lab](https://github.com/mydsoftware/myd-apk-lab) را باز کنید.
+2. وارد تب **Actions** شوید.
+3. Workflow با نام **Build MYD APK Lab fixture** را انتخاب کنید.
+4. روی **Run workflow** کلیک کنید و شاخه `main` را انتخاب کنید.
+5. پس از پایان اجرا، فقط اگر وضعیت سبز و موفق بود، از بخش Artifacts فایل `myd-apk-lab-fixture` را دریافت کنید.
+6. اگر اجرا شکست خورد، لینک اجرای workflow و متن خطای اولین step قرمز را ارسال کنید؛ APK را موفق فرض نکنید.
