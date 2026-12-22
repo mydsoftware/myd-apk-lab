@@ -225,3 +225,46 @@
 - [ ] بررسی policy و جزئیات امضای repository/package با ابزارهای APT
 - [ ] اجرای decode و build روی APK آزمایشی ساخته‌شده توسط خود پروژه
 - [ ] مقایسه Manifest و منابع ورودی/خروجی و نصب‌پذیری خروجی امضاشده در محیط تست
+
+
+
+### بررسی APT policy، mirror، metadata بسته و کلیدهای Termux — 2026-12-22
+
+خروجی کاربر از `apt-cache policy apktool aapt`:
+- هر دو بسته Installed و Candidate یکسان دارند: Apktool `3.0.3-1` و AAPT `16.0.0.4-4`.
+- هر دو از index با آدرس `https://mirror.bouwhuis.network/termux/termux-main stable/main aarch64` ارائه شده‌اند.
+- mirror مذکور در فهرست رسمی mirrorهای Termux ثبت شده و در آمستردام میزبانی می‌شود؛ mirror یک سرور آینه است و خودِ آدرس mirror، ناشر بسته محسوب نمی‌شود.
+- SHA-256 بسته‌های DEB طبق `apt-cache show`:
+  - Apktool: `01cd91938b5ff5d2f0370df61cb4a866b61d0a053f81191a9b8450e754fc6a7c`
+  - AAPT: `4933bbe27e9aa6c566f317015f42776890b2b90fbc2a0503db6be59a7d37a889`
+- این hashها متعلق به archiveهای DEB هستند و با hash فایل اجرایی/اسکریپت نصب‌شده که در بخش قبلی ثبت شده، متفاوت‌اند.
+
+#### تطبیق منشأ Apktool با سورس رسمی Termux
+
+بررسی مستقیم `termux/termux-packages/packages/apktool/build.sh` نشان داد:
+- بسته Apktool واقعاً در شاخه رسمی `packages/apktool` مخزن `termux/termux-packages` تعریف شده است.
+- نسخه upstream از tag رسمی `iBotPeaches/Apktool v3.0.3` دریافت می‌شود.
+- مقدار Maintainer در build recipe دقیقاً `xingguangcuican6666` است؛ بنابراین نام Maintainer متفاوت از `@termux` به‌خودی‌خود نشانه مخزن غیررسمی یا دست‌کاری نیست.
+- recipe رسمی Termux عمداً فایل JAR دارای الگوی `*dirty*.jar` را نصب می‌کند؛ بنابراین گزارش CLI با پسوند `3.0.3-dirty` با شیوه build همین recipe سازگار است و به‌تنهایی نشانه آلودگی نیست.
+- recipe به `openjdk-21` و `aapt2` وابسته است و دو patch اختصاصی Termux دارد؛ در نتیجه این بسته یک build سازگارشده برای Termux است، نه الزاماً binary یکسان با release عمومی Apktool.
+- SHA-256 منبع upstream که در recipe ثبت شده: `22b577d080ca53381c61cbeade7d80ff7a5f365faeb469ec80b2bce6bdd1f763`.
+
+#### بررسی keyring
+
+- `apt-key list` هشدار deprecated داده و مسیر keyringهای موجود در `$PREFIX/etc/apt/trusted.gpg.d` را نمایش داده است؛ این هشدار به معنی شکست امضای بسته نیست.
+- سورس رسمی بسته `termux-keyring` نسخه 3.15 در مخزن Termux نشان می‌دهد کلیدهای نگه‌دارندگان و کلید autobuildهای Termux در keyring توزیع می‌شوند. فهرست کاربر نیز چندین کلید متعلق به همین مجموعه را نشان می‌دهد.
+- فهرست کلیدها به‌تنهایی مشخص نمی‌کند کدام کلید برای امضای فایل metadata همین index استفاده شده است. خروجی حاضر همچنین شامل نتیجه اجرای تازه `apt update` یا گزارش صریح اعتبارسنجی امضا نیست؛ بنابراین این بخش به‌عنوان مشاهده keyring ثبت می‌شود، نه اثبات مستقل امضای همین index.
+
+#### تصمیم به‌روزشده
+- **Apktool Termux:** منشأ بسته از نظر recipe رسمی Termux تأیید شد؛ Maintainer شخصی و پسوند dirty هر دو در recipe upstream قابل توضیح‌اند. وضعیت عملی همچنان **Trial / CLI verified** است، چون decode و rebuild واقعی هنوز انجام نشده است.
+- **AAPT Termux:** بسته رسمی Termux با Maintainer برابر `@termux` و نسخه Candidate برابر Installed؛ برای تست fixture مناسب است.
+- **Mirror:** `mirror.bouwhuis.network` در فهرست رسمی mirrorهای Termux وجود دارد؛ استفاده از mirror به‌خودی‌خود نشانه استفاده از repository شخص ثالث نامعتبر نیست.
+- **زنجیره امضا:** برای بستن این زیرمرحله، نتیجه یک `apt update` تازه بدون GPG/signature warning و در صورت امکان بررسی fingerprint کلید امضاکننده InRelease لازم است. کلیدهای اضافی موجود در keyring را بدون بررسی منبع و وابستگی حذف نکنید.
+
+#### مراجع
+- Termux Apktool build recipe: https://github.com/termux/termux-packages/blob/master/packages/apktool/build.sh
+- Termux keyring build recipe: https://github.com/termux/termux-packages/blob/master/packages/termux-keyring/build.sh
+- Termux official mirror list: https://github.com/termux/termux-packages/wiki/Mirrors
+- Apktool upstream: https://github.com/iBotPeaches/Apktool
+
+**گام بعدی:** اجرای تست decode/build واقعی روی APK fixture اختصاصی و کوچک پروژه؛ هم‌زمان در Android فعلاً ابزار جدیدی نصب نشود.
