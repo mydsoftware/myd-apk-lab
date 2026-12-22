@@ -314,3 +314,14 @@ Workflow مستقل `.github/workflows/build-apk-fixture.yml` با push به م�
 6. hash، نسخه ابزارها، لاگ‌ها و مقایسه Manifest/resources را در همین گزارش ثبت کنید. نصب روی گوشی اصلی برای این مرحله لازم نیست.
 
 **وضعیت جدید:** fixture source و CI workflow ایجاد شده‌اند؛ آزمون CI و آزمون محلی ابزارها همچنان باز هستند.
+
+
+### ممیزی نخستین اجراهای GitHub Actions — 2026-12-22
+
+پس از افزودن workflow، سه اجرای خودکار در GitHub ثبت شدند؛ هر سه با `conclusion=failure` پایان یافتند. بررسی API اجرای workflow نشان داد فهرست jobها خالی است؛ بنابراین در این مرحله هیچ مدرکی از شروع Gradle یا تولید APK وجود ندارد و Artifact ساخته‌شده‌ای در دسترس نیست.
+
+در بازبینی فایل workflow مشخص شد مسیر Android SDK با context مربوط به runner در سطح سراسری workflow تعریف شده بود. این تعریف به سطح job منتقل شد تا context در محدوده مجاز مصرف شود. اصلاح در commit زیر ثبت شد:
+
+- `0ade684c2fa97c2a8063985456d5b8161be2a075`
+
+**محدودیت راستی‌آزمایی:** پس از این اصلاح، اجرای جدیدی در فهرست runها ظاهر نشد؛ بنابراین رفع قطعی مشکل CI هنوز تأیید نشده است. اجرای دستی workflow از تب Actions با گزینه Run workflow لازم است. پس از آن باید وجود job، موفقیت build، Artifact و SHA-256 کنترل شود. تا آن زمان fixture در وضعیت **Source committed / APK not built** باقی می‌ماند.
