@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.myd.apklab.fixture'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'dev.myd.apklab.fixture'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '1.0.0'
+    }
+}
