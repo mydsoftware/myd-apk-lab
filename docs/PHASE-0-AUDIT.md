@@ -286,3 +286,31 @@
 5. بعداً `apt update` را دوباره اجرا کنید. اگر فقط TUR همچنان mismatch داشت، فهرست sourceهای فعال را بررسی می‌کنیم و در صورت عدم نیاز به TUR، آن را به‌صورت کنترل‌شده غیرفعال می‌کنیم؛ نه اینکه امنیت APT را خاموش کنیم.
 
 **وضعیت زیرمرحله زنجیره مخازن:** `termux-main` و `termux-x11` بدون خطای قابل مشاهده در این اجرا؛ TUR ناموفق به‌علت mismatch فایل index. بررسی کلیدهای اضافی keyring همچنان لازم نیست و هیچ کلیدی حذف نشود.
+
+
+### ایجاد APK fixture اختصاصی و خط ساخت تکرارپذیر — 2026-12-22
+
+برای حذف وابستگی تست‌ها به APK شخص ثالث، یک برنامه Android حداقلی و متعلق به MYD APK Lab اضافه شد:
+
+- سورس: `fixtures/android-app/`
+- شناسه برنامه: `dev.myd.apklab.fixture`
+- نسخه: `1.0.0` (versionCode=1)
+- حداقل Android: API 23؛ target API 28
+- دارای Activity ساده، Manifest و یک string resource برای بررسی decode منابع.
+- وابستگی runtime خارجی ندارد؛ فقط Android framework.
+- نسخه ابزار build: Android Gradle Plugin 8.7.3، Gradle 8.9، JDK 17، compile SDK 35.
+
+Workflow مستقل `.github/workflows/build-apk-fixture.yml` با push به مسیرهای fixture و نیز workflow_dispatch اجرا می‌شود. خروجی مورد انتظار APK debug، checksum SHA-256، گزارش AAPT badging و نتیجه apksigner verify است. Artifact با نام `myd-apk-lab-fixture` برای 14 روز نگه‌داری می‌شود.
+
+**مرز شواهد:** اضافه شدن سورس و Workflow تأیید شده است؛ تا زمانی که GitHub Actions با وضعیت موفق اجرا نشود، وجود APK نهایی و صحت build را تأییدشده تلقی نمی‌کنیم. این Workflow فقط fixture را build و امضای debug را verify می‌کند؛ جایگزین تست Apktool decode/rebuild و zipalign مستقل نیست.
+
+#### تست محلی پس از دریافت Artifact
+
+1. APK را در پوشه‌ای مستقل مثل `D:\\APK-Lab-Test\\` قرار دهید و SHA-256 را ثبت کنید.
+2. با JADX باز کنید و وجود کلاس `dev.myd.apklab.fixture.MainActivity` را بررسی کنید.
+3. با Apktool decode کنید؛ وجود `AndroidManifest.xml`، `res/values/strings.xml` و Smali کلاس Activity را بررسی کنید.
+4. از پوشه decode شده rebuild بگیرید؛ فایل ورودی اصلی را دست‌نخورده نگه دارید.
+5. خروجی rebuild را با zipalign هم‌تراز، سپس با کلید تست موقت امضا و با apksigner verify بررسی کنید.
+6. hash، نسخه ابزارها، لاگ‌ها و مقایسه Manifest/resources را در همین گزارش ثبت کنید. نصب روی گوشی اصلی برای این مرحله لازم نیست.
+
+**وضعیت جدید:** fixture source و CI workflow ایجاد شده‌اند؛ آزمون CI و آزمون محلی ابزارها همچنان باز هستند.
