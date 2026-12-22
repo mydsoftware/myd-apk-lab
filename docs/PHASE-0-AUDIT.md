@@ -75,3 +75,59 @@
 - ابزارهای خارجی با آرگومان‌های کنترل‌شده و بدون shell interpolation اجرا شوند.
 - نصب و آزمون پویا فقط روی Emulator یا دستگاه تست مجزا انجام شود.
 - هدف پروژه تحلیل و تغییر مجاز نرم‌افزار است.
+
+
+## نتایج بررسی مستندات و مخازن — 2026-12-22
+
+> این بخش ممیزی آنلاین مخازن و مستندات رسمی است؛ به معنی نصب و آزمون عملی ابزارها روی دستگاه نیست.
+
+| ابزار | شواهد فعلی | مجوز مشاهده‌شده | تصمیم موقت | توضیح |
+|---|---|---|---|---|
+| JADX | نسخه 1.5.6؛ Java runtime 11+؛ ساخت از سورس JDK 17+ | Apache-2.0 | Adopt برای تحلیل Windows | نمایش Java کامل تضمین نمی‌شود؛ خروجی برای فهم کد است نه سورس قابل build مجدد |
+| Apktool | نسخه 3.0.3؛ Java حداقل 8؛ شاخه main برای 3.x و شاخه 2.x نگه‌داری | Apache-2.0 | Adopt برای Decode/Rebuild | قبل از تثبیت باید با APKهای نمونه و سازگاری aapt تست شود |
+| Android SDK Build Tools | apksigner و zipalign رسمی؛ verify پشتیبانی می‌شود | مجوز ابزارهای Android SDK | Adopt برای Sign/Verify | ترتیب صحیح: zipalign سپس sign؛ پس از امضا هیچ تغییری در APK انجام نشود |
+| MobSF | نسخه 4.7.1؛ Docker توصیه/پشتیبانی می‌شود؛ تحلیل ایستا و پویا | GPL-3.0 | Trial به‌صورت سرویس جدا | از کد MobSF در هسته کپی نشود؛ بررسی تعهدات GPL پیش از توزیع bundle الزامی است |
+| Androguard | شاخه 5.0.0 توسعه‌یافته؛ Python >=3.10؛ وابستگی‌های Rust برای extras | Apache-2.0 | Trial، نه وابستگی پایه | PyPI در زمان بررسی هنوز 4.1.4 را ارائه می‌کند؛ نصب ساده pip نسخه 5 را نصب نمی‌کند |
+| Decode (Llucs) | اپ Android با تحلیل، JADX، Smali، ویرایش منابع، rebuild و signing؛ Android 8/API 26+ و RAM پیشنهادی 4GB+ | Apache-2.0؛ وابستگی‌های اعلام‌شده Apache/BSD | Trial برای Android | نامزد مناسب برای آزمون روی گوشی واقعی؛ بررسی عملی امنیت فایل، crash و پایداری لازم است |
+| Mythosaur RE | برنامه Java/Swing؛ installer با JRE همراه؛ build از سورس JDK 21+؛ تحلیل ایستا و patch | MIT | Trial برای مقایسه Windows | قابلیت‌های CFG، cross-reference و چند decompiler جذاب‌اند؛ dynamic/network suite نیست و جامعه/تعداد commit محدود است |
+| ApkForge | اپ Android minSdk 26؛ engine مبتنی بر JVM و CLI مبتنی بر Bash/Termux | مجوز قابل تأیید در بررسی فعلی پیدا نشد | Hold | تا تعیین مجوز صریح و بررسی release/تاریخچه، کد یا binary آن وارد محصول نمی‌شود |
+| ReAPK | افزونه VS Code؛ MIT؛ از Apktool 2.9.3 pin شده و ابزارها را دانلود می‌کند | MIT | Reference only | برای ایده‌گیری از workflow مناسب؛ وابستگی به VS Code و دانلود ابزارهای بیرونی با معماری مستقل MYD منطبق نیست |
+| apk-utilities | اسکریپت‌های Bash برای pull/decode/build/sign/install؛ در Windows با WSL | مجوز/انتشار رسمی در این بررسی قطعی نشد؛ release ندارد | Helper reference | برای طراحی command recipes مفید؛ به‌عنوان dependency یا کد قابل توزیع پذیرفته نشود |
+| APKScope | صفحه مخزن در بررسی فعلی قابل دریافت و اعتبارسنجی نبود | نامشخص | Reject pending verification | تا احراز مخزن رسمی، مجوز و فعالیت، از shortlist اجرایی خارج است |
+
+### پیوندهای مرجع بررسی‌شده
+
+- JADX: https://github.com/skylot/jadx و https://github.com/skylot/jadx/releases
+- Apktool: https://github.com/iBotPeaches/Apktool و https://github.com/iBotPeaches/Apktool/releases
+- Apktool install: https://apktool.org/docs/install/
+- MobSF: https://github.com/MobSF/Mobile-Security-Framework-MobSF و https://github.com/MobSF/Mobile-Security-Framework-MobSF/releases
+- MobSF Docker: https://github.com/MobSF/docs/blob/master/running_mobsf_docker.md
+- Androguard: https://github.com/androguard/androguard و https://github.com/androguard/androguard/releases
+- Decode: https://github.com/Llucs/Decode
+- Mythosaur RE: https://github.com/Durgeshkt/mythosaur-re
+- ApkForge: https://github.com/K1LLLAGT/apkforge
+- ReAPK: https://github.com/xzyyysh/ReAPK
+- apk-utilities: https://github.com/ViRb3/apk-utilities
+- Android signing: https://developer.android.com/tools/apksigner و https://developer.android.com/build/building-cmdline
+
+## معماری ابزار پیشنهادی پس از بررسی آنلاین
+
+1. هسته Windows در نسخه اول: JADX + Apktool + Android SDK Build Tools.
+2. تحلیل امنیتی: MobSF به‌صورت سرویس مستقل و اختیاری؛ نه کتابخانه درون‌هسته‌ای.
+3. تحلیل برنامه‌پذیر: ابتدا Adapter ساده برای ابزارهای پایه؛ Androguard پس از تعیین نسخه قابل نصب و تست.
+4. Android: Decode به‌عنوان نامزد اول آزمون عملی؛ ApkForge تا روشن‌شدن مجوز متوقف بماند.
+5. Mythosaur RE در آزمون مقایسه‌ای قرار گیرد تا مشخص شود کدام قابلیت‌های آن ارزش پیاده‌سازی مستقل دارند.
+6. هیچ فایل اجرایی، کد یا کلید امضا از مخازن نامزد بدون بررسی hash، مجوز و منشأ وارد مخزن MYD نشود.
+
+## کارهای باز برای بستن فاز صفر
+
+- [ ] دانلود و بررسی Releaseهای انتخابی و checksum/signature در صورت ارائه
+- [ ] نصب و اجرای JADX و Apktool روی Windows هدف
+- [ ] اجرای یک سناریوی decode/rebuild/sign/verify با APK آزمایشی مجاز
+- [ ] نصب و تست Decode روی Android هدف؛ آزمون فایل بزرگ و مدیریت حافظه
+- [ ] اجرای MobSF در Docker و بررسی دسترسی محلی و محدودیت‌های امنیتی
+- [ ] تست Androguard 4.1.4 در برابر شاخه 5 از سورس و ثبت مشکلات نصب
+- [ ] بررسی دقیق LICENSE و dependency notices برای ابزارهای کمکی منتخب
+- [ ] ثبت خروجی واقعی، نسخه‌ها، hashها و لاگ‌ها در گزارش فاز صفر
+
+**وضعیت فاز صفر:** بررسی آنلاین و انتخاب موقت ابزارها انجام شد؛ ممیزی نصب و آزمون عملی هنوز باز است.
